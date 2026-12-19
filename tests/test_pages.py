@@ -232,3 +232,8 @@ def test_pdf_size_choice_reaches_the_export(make_client):
     assert [j["compact"] for j in (small, full, api_small, api_full)] == [True, False, True, False]
     assert [o.compact for o in seen] == [True, False, True, False]
     assert bad.status_code == 400 and bad.json()["detail"]["code"] == "bad_pdf_size"
+
+
+def test_static_links_change_with_the_files(make_client):
+    with make_client() as c:
+        assert len(set(re.findall(r"app\.(?:css|js)\?v=([0-9a-f]{10})\"", c.get("/").text))) == 1

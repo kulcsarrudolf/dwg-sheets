@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import contextlib
+import hashlib
 import mimetypes
 import secrets
 from collections.abc import AsyncIterator
@@ -104,6 +105,10 @@ def create_app(
                 "max_upload_mb": settings.max_upload_mb,
                 "ttl_minutes": settings.job_ttl_minutes,
                 "version": __version__,
+                # In the links to the stylesheet and script, so a browser never keeps an old copy of a changed file.
+                "assets": hashlib.sha1(
+                    b"".join(static_dir.joinpath(name).read_bytes() for name in ("app.css", "app.js"))
+                ).hexdigest()[:10],
                 "ai": agent is not None,
             },
         )
