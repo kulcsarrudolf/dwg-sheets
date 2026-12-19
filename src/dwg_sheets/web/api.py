@@ -21,13 +21,14 @@ def api_router(service: JobService) -> APIRouter:
     async def create_job(
         file: UploadFile,
         images: Annotated[str, Form()] = "none",
+        pdf_size: Annotated[str, Form()] = "small",
         title_pattern: Text = None,
         scale_pattern: Text = None,
         units: Text = None,
         margins: Text = None,
     ) -> JSONResponse:
         request = settings_request(title_pattern, scale_pattern, units, margins)
-        return JSONResponse(_public(await service.start(file, images, request)), status_code=202)
+        return JSONResponse(_public(await service.start(file, images, request, pdf_size)), status_code=202)
 
     @router.post("/jobs/{job_id}/rerun", status_code=202)
     def rerun_job(

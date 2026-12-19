@@ -43,14 +43,20 @@ class JobService:
         self.options = Options(thumb_box=THUMB_BOX)  # the page shows a preview of each sheet
         self.pool = ThreadPoolExecutor(max_workers=settings.max_concurrent_jobs, thread_name_prefix="job")
 
-    async def start(self, file: UploadFile, images: str = "none", request: dict | None = None) -> JobState:
+    async def start(
+        self, file: UploadFile, images: str = "none", request: dict | None = None, pdf_size: str = "small"
+    ) -> JobState:
         """Save an upload and queue its export. The export runs in the background.
 
         `images` asks for PNG images next to the PDFs: none, standard (150 dpi) or 2x (300 dpi).
         `request` holds settings the person gave (see `settings_request`); the rest is worked out.
+        `pdf_size` is small (each PDF holds only its own sheet) or full (every PDF holds the whole
+        drawing, clipped to the page). A word, not a yes/no: a form field that is left out would read as no.
         """
         if images not in ("none", *PNG_QUALITY):
             raise JobError(400, "bad_images", f"images must be none, {', '.join(PNG_QUALITY)}.")
+        if pdf_size not in ("small", "full"):
+            raise JobError(400, "bad_pdf_size", "pdf_size must be small or full.")
         name = Path(file.filename or "").name
         if Path(name).suffix.lower() not in ALLOWED_SUFFIXES:
             raise JobError(400, "bad_type", "Upload a .dwg or .dxf file.")
@@ -68,7 +74,7 @@ class JobService:
                 raise JobError(400, "empty", "The file is empty.")
 
         try:
-            state = await asyncio.to_thread(self.store.create, name, write_upload, images, request)
+            state = await asyncio.to_thread(self.store.create, name, write_upload, images, request, pdf_size == "small")
         except _TooLarge:
             mb = self.settings.max_upload_mb
             raise JobError(413, "too_large", f"The file is larger than {mb} MB.", mb=mb) from None

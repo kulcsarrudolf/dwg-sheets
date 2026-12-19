@@ -62,6 +62,7 @@ class JobState:
     skipped: list[dict] = field(default_factory=list)
     duplicates: dict[str, int] = field(default_factory=dict)  # sheet numbers several sheets share
     images: str = "none"  # none | standard | 2x: PNG images next to the PDFs (see raster.PNG_QUALITY)
+    compact: bool = True  # each PDF holds only its own sheet (see export.Options.compact)
     # Settings the person gave (title_pattern, scale_pattern, units, margins_mm); what is left out is worked out.
     request: dict = field(default_factory=dict)
     profile: dict | None = None  # what the drawing was read with (profile.Profile), once it is read
@@ -115,6 +116,7 @@ class JobStore:
         write_upload: Callable[[Path], None],
         images: str = "none",
         request: dict | None = None,
+        compact: bool = True,
     ) -> JobState:
         job_id = uuid.uuid4().hex
         d = self.root / job_id
@@ -124,7 +126,7 @@ class JobStore:
         except BaseException:
             shutil.rmtree(d, ignore_errors=True)
             raise
-        state = JobState(job_id, drawing_name, time.time(), images=images, request=request or {})
+        state = JobState(job_id, drawing_name, time.time(), images=images, compact=compact, request=request or {})
         self.save(state)
         return state
 
@@ -137,7 +139,7 @@ class JobStore:
             old = self.load(job_id)
             if old.running:
                 raise JobBusy(job_id)
-            state = JobState(old.id, old.drawing, old.created, images=old.images, request=request)
+            state = JobState(old.id, old.drawing, old.created, images=old.images, compact=old.compact, request=request)
             shutil.rmtree(self.pdf_dir(job_id), ignore_errors=True)
             for z in self.dir(job_id).glob("sheets*.zip"):
                 z.unlink(missing_ok=True)
@@ -259,6 +261,7 @@ def run_job(store: JobStore, job_id: str, options: Options, planner: Planner, ex
         options = replace(
             options,
             png_dpi=PNG_QUALITY.get(state.images),
+            compact=state.compact,
             title_pattern=req.get("title_pattern") or None,
             scale_pattern=req.get("scale_pattern") or None,
             units=req.get("units") or "auto",

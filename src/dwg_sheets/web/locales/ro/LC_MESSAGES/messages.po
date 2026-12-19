@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DWG Sheets VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/kulcsarrudolf/dwg-sheets/issues\n"
-"POT-Creation-Date: 2026-11-04 13:22+0200\n"
+"POT-Creation-Date: 2026-12-20 13:04+0200\n"
 "PO-Revision-Date: 2026-10-23 15:17+0300\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ro\n"
@@ -36,50 +36,54 @@ msgid "Choose PDF only, PDF + PNG, or PDF + PNG 2×."
 msgstr "Alegeti doar PDF, PDF + PNG sau PDF + PNG 2×."
 
 #: src/dwg_sheets/web/i18n.py:40
+msgid "Choose Small or Full."
+msgstr "Alegeti Mic sau Complet."
+
+#: src/dwg_sheets/web/i18n.py:41
 msgid "This export no longer exists. Uploads are deleted after a while, so upload the drawing again."
 msgstr "Acest export nu mai exista. Fisierele incarcate se sterg dupa un timp, deci incarcati din nou desenul."
 
-#: src/dwg_sheets/web/i18n.py:41
+#: src/dwg_sheets/web/i18n.py:42
 msgid "No sheets found. Each sheet needs a title block text inside a rectangular frame."
 msgstr "Nu s-au gasit planse. Fiecare plansa are nevoie de un text de cartus intr-un chenar dreptunghiular."
 
-#: src/dwg_sheets/web/i18n.py:42
+#: src/dwg_sheets/web/i18n.py:43
 msgid "The drawing could not be read. Check that it opens in AutoCAD and try again."
 msgstr "Desenul nu a putut fi citit. Verificati ca se deschide in AutoCAD si incercati din nou."
 
-#: src/dwg_sheets/web/i18n.py:43
+#: src/dwg_sheets/web/i18n.py:44
 msgid "Something went wrong while exporting. Try again."
 msgstr "A aparut o eroare la export. Incercati din nou."
 
-#: src/dwg_sheets/web/i18n.py:44
+#: src/dwg_sheets/web/i18n.py:45
 msgid "The pattern is not a valid regular expression with a group in brackets around the value."
 msgstr "Modelul nu este o expresie regulata valida cu un grup intre paranteze in jurul valorii."
 
-#: src/dwg_sheets/web/i18n.py:45
+#: src/dwg_sheets/web/i18n.py:46
 msgid "Choose automatic, m, cm or mm."
 msgstr "Alegeti automat, m, cm sau mm."
 
-#: src/dwg_sheets/web/i18n.py:46
+#: src/dwg_sheets/web/i18n.py:47
 msgid "Margins must be four numbers from 0 to 500 mm: left, bottom, right, top."
 msgstr "Marginile trebuie sa fie patru numere intre 0 si 500 mm: stanga, jos, dreapta, sus."
 
-#: src/dwg_sheets/web/i18n.py:47
+#: src/dwg_sheets/web/i18n.py:48
 msgid "The drawing is still being exported. Wait until it is done."
 msgstr "Desenul inca se exporta. Asteptati pana se termina."
 
-#: src/dwg_sheets/web/i18n.py:50
+#: src/dwg_sheets/web/i18n.py:51
 msgid "no frame around its title block"
 msgstr "nu are chenar in jurul cartusului"
 
-#: src/dwg_sheets/web/i18n.py:51
+#: src/dwg_sheets/web/i18n.py:52
 msgid "no 1:N scale inside its frame"
 msgstr "nu are scara 1:N in chenar"
 
-#: src/dwg_sheets/web/i18n.py:52
+#: src/dwg_sheets/web/i18n.py:53
 msgid "the scale in its title block is not valid"
 msgstr "scara din cartus nu este valida"
 
-#: src/dwg_sheets/web/i18n.py:77
+#: src/dwg_sheets/web/i18n.py:78
 #, python-format
 msgid "%(failed)s of %(total)s sheet could not be exported."
 msgid_plural "%(failed)s of %(total)s sheets could not be exported."
@@ -363,6 +367,26 @@ msgid "300 dpi, sharper"
 msgstr "300 dpi, mai clar"
 
 #: src/dwg_sheets/web/templates/index.html:31
+msgid "PDF size"
+msgstr "Marime PDF"
+
+#: src/dwg_sheets/web/templates/index.html:34
+msgid "Small"
+msgstr "Mic"
+
+#: src/dwg_sheets/web/templates/index.html:34
+msgid "only the sheet"
+msgstr "doar plansa"
+
+#: src/dwg_sheets/web/templates/index.html:35
+msgid "Full"
+msgstr "Complet"
+
+#: src/dwg_sheets/web/templates/index.html:35
+msgid "whole drawing, clipped"
+msgstr "tot desenul, decupat"
+
+#: src/dwg_sheets/web/templates/index.html:46
 msgid "Upload"
 msgstr "Incarca"
 

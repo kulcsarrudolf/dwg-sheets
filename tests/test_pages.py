@@ -214,3 +214,21 @@ def test_sheets_still_plotting_cannot_be_ticked(make_client):
         assert "data-select-all disabled" in panel
         release.set()
         wait(c, job_id)
+
+
+def test_pdf_size_choice_reaches_the_export(make_client):
+    def file():
+        return {"file": ("Project.dwg", io.BytesIO(b"AC1032 drawing"), "application/octet-stream")}
+
+    seen = []
+    with make_client(planner=fake_planner(seen=seen)) as c:
+        page = c.get("/").text
+        assert 'name="pdf_size" value="small" checked' in page and 'name="pdf_size" value="full"' in page
+        small = wait(c, job_id_from(html_upload(c)))  # nothing chosen: small
+        full = wait(c, job_id_from(c.post("/jobs", files=file(), data={"pdf_size": "full"}, headers=HX)))
+        api_small = wait(c, c.post("/api/jobs", files=file()).json()["id"])
+        api_full = wait(c, c.post("/api/jobs", files=file(), data={"pdf_size": "full"}).json()["id"])
+        bad = c.post("/api/jobs", files=file(), data={"pdf_size": "tiny"})
+    assert [j["compact"] for j in (small, full, api_small, api_full)] == [True, False, True, False]
+    assert [o.compact for o in seen] == [True, False, True, False]
+    assert bad.status_code == 400 and bad.json()["detail"]["code"] == "bad_pdf_size"

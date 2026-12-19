@@ -37,6 +37,7 @@ ERRORS = {
     "too_large": N_("The file is larger than %(mb)s MB."),
     "empty": N_("The file is empty."),
     "bad_images": N_("Choose PDF only, PDF + PNG, or PDF + PNG 2×."),
+    "bad_pdf_size": N_("Choose Small or Full."),
     "not_found": N_("This export no longer exists. Uploads are deleted after a while, so upload the drawing again."),
     "no_sheets": N_("No sheets found. Each sheet needs a title block text inside a rectangular frame."),
     "unreadable": N_("The drawing could not be read. Check that it opens in AutoCAD and try again."),

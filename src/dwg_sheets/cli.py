@@ -78,6 +78,13 @@ def main(argv: list[str] | None = None) -> int:
         choices=sorted(PNG_QUALITY),
         help="also write a PNG of each sheet: 'standard' (150 dpi, the default) or '2x' (300 dpi, sharper)",
     )
+    p.add_argument(
+        "--compact",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="keep each PDF to its own sheet (default). --no-compact writes the whole drawing into "
+        "every PDF, clipped to the page: the same picture, several times the size",
+    )
     p.add_argument("--dry-run", action="store_true", help="list the sheets found without exporting")
     p.add_argument("--cadcraft", default="cadcraft-cli", help="path to cadcraft-cli (default: found on PATH)")
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -98,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         if not key:
             p.error("--ai needs an OpenRouter API key in OPENROUTER_API_KEY")
         agent = Agent(OpenRouterChat(key), args.model, ProfileCache(_cache_dir() / "profiles"))
-    options = Options(title, scale, args.units, args.margins, PNG_QUALITY.get(args.png))
+    options = Options(title, scale, args.units, args.margins, PNG_QUALITY.get(args.png), compact=args.compact)
 
     try:
         cad = CadCraft(args.cadcraft)

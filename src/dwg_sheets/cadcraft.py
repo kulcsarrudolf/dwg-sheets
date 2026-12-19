@@ -49,16 +49,25 @@ class CadCraft:
         mm_per_unit: float,
         page_mm: tuple[float, float],
         hide: tuple[str, ...] = (),
+        compact: bool = True,
     ) -> None:
         """Plot `window` at true scale on a `page_mm` page, leaving out the entities in `hide`.
 
         Hidden entities are erased only in this CADCraft session; the drawing file is not saved.
+        With `compact`, everything that does not touch the window is hidden for the plot. CADCraft
+        otherwise writes the whole drawing into every PDF and clips it to the page: the same picture,
+        but each file as large as all the sheets together.
         """
         x0, y0, x1, y1 = window
         width, height = page_mm
         commands: list[dict] = []
         if hide:
             commands.append({"id": "erase", "handles": list(hide)})
+        if compact:
+            commands += [
+                {"id": "select", "window": [[x0, y0], [x1, y1]], "crossing": True},
+                {"id": "isolateobjects"},
+            ]
         commands.append(
             {
                 "id": "exportpdf",

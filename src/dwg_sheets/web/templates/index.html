@@ -27,6 +27,21 @@
         {% endfor %}
       </div>
     </div>
+    <div class="output" role="radiogroup" aria-labelledby="size-label">
+      <span class="output-label" id="size-label">{{ _('PDF size') }}</span>
+      <div class="seg">
+        {% for value, label, hint in [
+            ('small', _('Small'), _('only the sheet')),
+            ('full', _('Full'), _('whole drawing, clipped')),
+          ] %}
+        <label>
+          <input type="radio" name="pdf_size" value="{{ value }}" {% if value == 'small' %}checked{% endif %}>
+          <span class="seg-name">{{ label }}</span>
+          <span class="seg-hint">{{ hint }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
     <div class="bar upload-bar" aria-hidden="true"><span></span></div>
     <noscript><button type="submit" class="btn">{{ _('Upload') }}</button></noscript>
   </form>

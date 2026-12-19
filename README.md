@@ -64,6 +64,7 @@ Each export has its own address (`/jobs/<id>`), so a reload or a shared link sho
 
 Next to the PDFs the page can also make PNG images, for viewers and tools that don't handle vector PDFs well: **PDF + PNG** at 150 dpi, or **PDF + PNG 2×** at 300 dpi.
 The PDFs themselves are vector and sharp at any zoom; the images are drawn from them with PDFium, so they match exactly.
+**PDF size** is **Small** by default: each PDF holds only its own sheet. **Full** writes the whole drawing into every PDF, clipped to the page, which looks the same and is several times larger.
 Very large sheets are drawn at a lower resolution so one image stays under 200 megapixels.
 
 ```sh
@@ -131,6 +132,7 @@ Options:
 | `--model ID` | OpenRouter model for `--ai` (default `$OPENROUTER_MODEL` or `anthropic/claude-sonnet-5.5`) |
 | `--margins L,B,R,T` | Page margins in mm around a single frame (default `20,10,10,10`) |
 | `--png [standard\|2x]` | Also write a PNG image of each sheet: `standard` is 150 dpi, `2x` is 300 dpi |
+| `--no-compact` | Write the whole drawing into every PDF, clipped to the page. By default each PDF holds only its own sheet: the same picture, several times smaller |
 | `--dry-run` | List the sheets and page sizes without exporting |
 | `--cadcraft PATH` | Path to `cadcraft-cli` if it is not on `PATH` |
 

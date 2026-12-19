@@ -83,9 +83,14 @@ def views_router(service: JobService, settings_view: dict) -> APIRouter:
             return render(request, "_error.html", status_code=e.status, error=e)
 
     @router.post("/jobs", response_class=HTMLResponse)
-    async def upload(request: Request, file: UploadFile, images: Annotated[str, Form()] = "none") -> Response:
+    async def upload(
+        request: Request,
+        file: UploadFile,
+        images: Annotated[str, Form()] = "none",
+        pdf_size: Annotated[str, Form()] = "small",
+    ) -> Response:
         try:
-            state = await service.start(file, images)
+            state = await service.start(file, images, pdf_size=pdf_size)
         except JobError as e:
             if is_htmx(request):
                 return render(request, "_error.html", status_code=e.status, error=e)

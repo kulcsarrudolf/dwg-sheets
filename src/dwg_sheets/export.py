@@ -45,6 +45,8 @@ class Options:
     margins_mm: tuple[float, float, float, float] = DEFAULT_MARGINS_MM
     png_dpi: int | None = None  # also write a PNG of each sheet at this resolution
     thumb_box: tuple[int, int] | None = None  # also write a small preview fitted inside this box (pixels)
+    # Each PDF holds only its own sheet. Off: the whole drawing, clipped to the page (same picture, larger file).
+    compact: bool = True
 
 
 @dataclass
@@ -176,6 +178,7 @@ def export(
                 p.profile.unit_mm / sheet.scale,
                 layout.page_mm,
                 layout.hide,
+                options.compact,
             )
         except CadCraftError as e:
             result.error = str(e)
