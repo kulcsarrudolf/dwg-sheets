@@ -50,6 +50,7 @@ def create_app(
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        store.fail_interrupted()  # jobs a restart cut off would otherwise show as running forever
         store.purge_expired()
         cache.purge()
 

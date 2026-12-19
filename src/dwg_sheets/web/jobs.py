@@ -169,6 +169,33 @@ class JobStore:
     def delete(self, job_id: str) -> None:
         shutil.rmtree(self.dir(job_id), ignore_errors=True)
 
+    def fail_interrupted(self) -> int:
+        """Close the jobs a stopped server left running: finished sheets stay, the rest are failed.
+
+        Jobs run inside the server process, so at start-up nothing can still be working on one.
+        Call it only then, and only with one server process on this folder.
+        """
+        closed = 0
+        for d in self.root.iterdir():
+            if not (d.is_dir() and JOB_ID.match(d.name)):
+                continue
+            try:
+                state = self.load(d.name)
+            except (KeyError, ValueError, TypeError):
+                continue  # half-written job: purge_expired removes it
+            if not state.running:
+                continue
+            for s in state.sheets:
+                if s.status == "pending":
+                    s.status, s.error = "failed", "Interrupted: the server restarted during the export."
+            _settle(state)
+            if not state.sheets:
+                state.error = "Interrupted: the server restarted before the drawing was read."
+                state.error_code = "unexpected"
+            self.save(state)
+            closed += 1
+        return closed
+
     def purge_expired(self, now: float | None = None) -> int:
         now = time.time() if now is None else now
         removed = 0
@@ -276,12 +303,7 @@ def run_job(store: JobStore, job_id: str, options: Options, planner: Planner, ex
                 store.save(state)
 
         exporter(p, options, on_done)
-        failed = [s for s in state.sheets if s.status != "done"]
-        state.status = "done" if len(failed) < len(state.sheets) else "failed"
-        if failed:
-            state.error = f"{len(failed)} of {len(state.sheets)} sheet(s) could not be exported."
-            state.error_code = "partial"
-            state.error_params = {"failed": len(failed), "total": len(state.sheets)}
+        _settle(state)
     except CadCraftError as e:
         state.status = "failed"
         state.error = f"The drawing could not be read: {e}"
@@ -291,6 +313,16 @@ def run_job(store: JobStore, job_id: str, options: Options, planner: Planner, ex
         state.error = f"Unexpected error: {e}"
         state.error_code = "unexpected"
     store.save(state)
+
+
+def _settle(state: JobState) -> None:
+    """The job's final status from its sheets: done if any sheet was exported."""
+    failed = [s for s in state.sheets if s.status != "done"]
+    state.status = "done" if len(failed) < len(state.sheets) else "failed"
+    if failed:
+        state.error = f"{len(failed)} of {len(state.sheets)} sheet(s) could not be exported."
+        state.error_code = "partial"
+        state.error_params = {"failed": len(failed), "total": len(state.sheets)}
 
 
 def _safe_upload_name(name: str) -> str:

@@ -187,3 +187,29 @@ def test_ai_settings_from_the_environment(tmp_path):
     s = Settings.from_env({"WORK_DIR": str(tmp_path), "OPENROUTER_API_KEY": "sk-x", "OPENROUTER_MODEL": "a/b"})
     assert (s.openrouter_api_key, s.openrouter_model) == ("sk-x", "a/b")
     assert Settings.from_env({"WORK_DIR": str(tmp_path)}).openrouter_api_key is None
+
+
+def test_jobs_cut_off_by_a_restart_are_closed(tmp_path):
+    from dwg_sheets.web.jobs import JobStore, SheetInfo
+
+    store = JobStore(tmp_path, ttl_seconds=60)
+    write = lambda path: path.write_bytes(b"x")  # noqa: E731
+    exporting, reading, done = (store.create("a.dwg", write) for _ in range(3))
+    exporting.status = "exporting"
+    exporting.sheets = [
+        SheetInfo("A01", 50, [420, 297], True, "a.pdf", status="done"),
+        SheetInfo("A02", 50, [420, 297], True, "b.pdf"),
+    ]
+    reading.status = "reading"
+    done.status = "done"
+    for state in (exporting, reading, done):
+        store.save(state)
+
+    assert store.fail_interrupted() == 2
+    after = store.load(exporting.id)
+    assert (after.status, after.error_code, after.error_params) == ("done", "partial", {"failed": 1, "total": 2})
+    assert [s.status for s in after.sheets] == ["done", "failed"]
+    after = store.load(reading.id)
+    assert (after.status, after.error_code) == ("failed", "unexpected")
+    assert store.load(done.id).error is None
+    assert store.fail_interrupted() == 0
