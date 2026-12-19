@@ -19,10 +19,10 @@
   window.addEventListener("dragover", (e) => e.preventDefault());
   window.addEventListener("drop", (e) => e.preventDefault());
 
-  // Remember the chosen output for next time (the form only sends when a file is chosen).
-  form.querySelectorAll('input[name="images"]').forEach((radio) =>
+  // Remember the chosen output and PDF size for next time (the form only sends when a file is chosen).
+  form.querySelectorAll('input[name="images"], input[name="pdf_size"]').forEach((radio) =>
     radio.addEventListener("change", () => {
-      document.cookie = `images=${radio.value}; path=/; max-age=31536000; samesite=lax`;
+      document.cookie = `${radio.name}=${radio.value}; path=/; max-age=31536000; samesite=lax`;
     }));
 
   // Refuse a wrong or too large file before sending it; the server checks again.

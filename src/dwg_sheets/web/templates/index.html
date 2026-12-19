@@ -35,7 +35,7 @@
             ('full', _('Full'), _('whole drawing, clipped')),
           ] %}
         <label>
-          <input type="radio" name="pdf_size" value="{{ value }}" {% if value == 'small' %}checked{% endif %}>
+          <input type="radio" name="pdf_size" value="{{ value }}" {% if pdf_size == value %}checked{% endif %}>
           <span class="seg-name">{{ label }}</span>
           <span class="seg-hint">{{ hint }}</span>
         </label>

@@ -51,6 +51,7 @@ def views_router(service: JobService, settings_view: dict) -> APIRouter:
                 "_": t.gettext,
                 "config": settings_view,
                 "images": _images_choice(request),
+                "pdf_size": _pdf_size_choice(request),
                 **context,
             },
             status_code=status_code,
@@ -209,3 +210,8 @@ def _images_choice(request: Request) -> str:
     """The reader's last choice of images (set by the page in a cookie), or none."""
     choice = request.cookies.get("images", "none")
     return choice if choice in ("none", *PNG_QUALITY) else "none"
+
+
+def _pdf_size_choice(request: Request) -> str:
+    """The reader's last choice of PDF size (set by the page in a cookie), or small."""
+    return "full" if request.cookies.get("pdf_size") == "full" else "small"

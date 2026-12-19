@@ -180,6 +180,15 @@ def test_image_choice_is_remembered_in_the_form(make_client):
         assert 'value="none" checked' in c.get("/").text
 
 
+def test_pdf_size_choice_is_remembered_in_the_form(make_client):
+    with make_client() as c:
+        assert 'value="small" checked' in c.get("/").text
+        c.cookies.set("pdf_size", "full")
+        assert 'value="full" checked' in c.get("/").text and 'value="small" checked' not in c.get("/").text
+        c.cookies.set("pdf_size", "nonsense")
+        assert 'value="small" checked' in c.get("/").text
+
+
 def test_sheets_show_previews_and_can_be_ticked(make_client):
     with make_client() as c:
         job_id = job_id_from(html_upload(c))
