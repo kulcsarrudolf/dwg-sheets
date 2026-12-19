@@ -174,13 +174,15 @@ class Agent:
         ]
         cost: float | None = None
         for round_ in range(MAX_ROUNDS):
-            last = round_ == MAX_ROUNDS - 1
+            if round_ == MAX_ROUNDS - 1:
+                messages.append({"role": "user", "content": "This is the last turn: answer with use_profile now."})
             response = self.chat(
                 {
                     "model": self.model,
                     "messages": messages,
                     "tools": TOOLS,
-                    "tool_choice": {"type": "function", "function": {"name": "use_profile"}} if last else "required",
+                    # Not forced: models that think first (Claude Sonnet 5.5) refuse a forced tool choice.
+                    "tool_choice": "auto",
                     "max_tokens": 1000,
                     "usage": {"include": True},  # OpenRouter then reports what the call cost
                 }

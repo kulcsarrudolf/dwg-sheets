@@ -60,7 +60,7 @@ def test_agent_tests_a_pattern_then_uses_it():
     assert found.cost_usd == pytest.approx(0.002)
     first = chat.requests[0]
     assert first["model"] == "test/model"
-    assert first["tool_choice"] == "required"
+    assert first["tool_choice"] == "auto"
     assert "Sheet no: S-#" in first["messages"][1]["content"]  # texts are folded by shape
     assert '"sheets_found": 0' in first["messages"][1]["content"]  # the built-in result is shown
     # The trial ran the real sheet finder and its answer went back to the model.
@@ -105,8 +105,8 @@ def test_the_last_turn_must_answer():
     tries = [reply(call("try_profile", title_pattern=SHEET_NO)) for _ in range(MAX_ROUNDS - 1)]
     chat = ScriptedChat(*tries, reply(call("use_profile", title_pattern=SHEET_NO)))
     assert Agent(chat).detect(rects, texts).status == "improved"
-    assert chat.requests[-1]["tool_choice"] == {"type": "function", "function": {"name": "use_profile"}}
-    assert all(r["tool_choice"] == "required" for r in chat.requests[:-1])
+    assert "use_profile now" in chat.requests[-1]["messages"][-1]["content"]
+    assert all(r["tool_choice"] == "auto" for r in chat.requests)  # never forced: thinking models refuse that
 
 
 def test_a_reply_without_a_tool_call_is_asked_again():
