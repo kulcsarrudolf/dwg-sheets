@@ -153,3 +153,63 @@ def test_a_scale_pattern_that_matches_no_number_is_ignored():
     texts = [text("PL. NR. A01", 40, 2), text("Scale: NTS", 39, 1)]
     sheets, skipped = find_sheets(rects, texts, scale_pattern=r"Scale:\s*(\S+)")
     assert not sheets and skipped[0].code == "no_scale"
+
+
+def test_a_scale_beside_the_frame_is_used_when_none_is_inside():
+    rects = [Rect(0, 0, 42, 29.7), Rect(44, 0, 86, 29.7), Rect(100, 0, 142, 29.7)]
+    texts = [
+        text("PL. NR. A01", 40, 2),
+        text("A1 1:50", 38, -0.5),  # under A01
+        text("PL. NR. A02", 84, 2),
+        text("A1 1:25", 43.6, -0.5),  # between the frames, nearer A02
+        text("PL. NR. A03", 140, 2),
+        text("1:200", 120, -20),  # too far from A03 to be its label
+    ]
+    sheets, skipped = find_sheets(rects, texts)
+    assert [(s.name, s.scale) for s in sheets] == [("A01", 50.0), ("A02", 25.0)]
+    assert [(s.name, s.code) for s in skipped] == [("A03", "no_scale")]
+
+
+def test_a_scale_inside_the_frame_wins_over_one_beside_it():
+    rects = [Rect(0, 0, 42, 29.7)]
+    texts = [text("PL. NR. A01", 40, 2), text("1:100", 39, 1), text("1:50", 38, -0.5)]
+    (sheet,), _ = find_sheets(rects, texts)
+    assert sheet.scale == 100
+
+
+def test_a_scale_that_gives_a_paper_size_wins_once_units_are_known():
+    rects = [Rect(0, 0, 42, 14.85)]  # 840 x 297 mm at 1:50 in metres
+    texts = [text("PL. NR. A01", 40, 2), text("Sc.1:10", 39, 3), text("A3+ 1:50", 38, -0.5)]
+    (nearest,), _ = find_sheets(rects, texts)
+    assert nearest.scale == 10  # units unknown: the nearest one, as before
+    (sheet,), _ = find_sheets(rects, texts, unit_mm=1000.0)
+    assert sheet.scale == 50
+    # No scale gives a paper size: the nearest one stays.
+    (sheet,), _ = find_sheets(
+        rects, [text("PL. NR. A01", 40, 2), text("1:5", 39, 3), text("1:2", 30, 3)], unit_mm=1000.0
+    )
+    assert sheet.scale == 5
+
+
+def test_a_label_shared_by_every_sheet_names_them_by_the_text_beside_it():
+    def labelled(s, x, y):
+        return {"text": s, "at": [x, y], "height": 0.1}
+
+    rects = [Rect(0, 0, 42, 29.7), Rect(50, 0, 92, 29.7), Rect(100, 0, 142, 29.7)]
+    texts = [
+        labelled("Drawing title", 38, 2),
+        text("Foundation\nplan", 38.2, 1.78),  # right below the label
+        text("Designer", 38, 1.5),  # the next label: too far below
+        text("35", 37.5, 2),  # a dimension left of the label
+        text("1:50", 40, 1),
+        labelled("Drawing title", 88, 2),
+        text("Stair details", 89, 2),  # on the label's line, right of it
+        text("1:20", 90, 1),
+        labelled("Drawing title", 138, 2),  # nothing beside it: the label stays
+        text("1:10", 140, 1),
+    ]
+    sheets, _ = find_sheets(rects, texts, title_pattern=r"^(Drawing title)$")
+    assert [s.name for s in sheets] == ["Drawing title", "Foundation plan", "Stair details"]
+    # One sheet alone, or titles that differ, are names already.
+    (one,), _ = find_sheets(rects[:1], texts[:5], title_pattern=r"^(Drawing title)$")
+    assert one.name == "Drawing title"

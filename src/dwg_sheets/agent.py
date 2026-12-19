@@ -32,7 +32,7 @@ DEFAULT_MODEL = "anthropic/claude-sonnet-5.5"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 # Bumped when the prompt or the summary changes, so cached answers from an older prompt are not reused.
-PROMPT_VERSION = 1
+PROMPT_VERSION = 3
 
 MAX_ROUNDS = 4  # model turns; the last one must give the answer
 _MAX_GROUPS = 400  # distinct text shapes in the summary
@@ -304,7 +304,7 @@ The tool finds sheets like this:
 every text. Each text it matches is a title; its first group (...) is the sheet name.
 2. The largest closed rectangle around a title, holding no other title, is that sheet's frame.
 3. The scale pattern is searched in the texts inside the frame; the one nearest the title wins. \
-Its first group is the N of 1:N.
+Its first group is the N of 1:N. A frame with no match inside takes a match written just beside it.
 
 Your job: find the title pattern, and the scale pattern only if scales are not written as 1:N, \
 that make the tool find every sheet.
@@ -313,8 +313,15 @@ elsewhere (drawing lists, revision tables, references like "see sheet A07") make
 titles, so those sheets are lost. Anchor the pattern on the label the title block uses.
 - If the label and the number are separate texts, match the number texts alone with an anchored \
 pattern such as ^\\s*([A-Z]{{1,3}}-?\\d{{1,3}})\\s*$, as long as nothing else looks like that.
+- Some title blocks have no sheet number, only a name under a label ("Drawing title", "Rajz \
+megnevezése", "Denumire plansa"). Then match that label, the same text on every sheet: when every \
+title is the same text, the tool names each sheet by the text right below or right of it. Do not \
+match a project or contract number that is the same on every sheet. Check the sheet_names that \
+try_profile returns: they should read as sheet names.
 - Keep the built-in scale pattern ({DEFAULT_SCALE_PATTERN}) unless the drawing writes scales \
-another way, for example "M 1/50".
+another way, for example "M 1/50", or the sheet's own scale is written beside its frame (often \
+with the paper size, like "A3 1:50") while details inside the frame carry other scales (like \
+"Sc.1:10"). Then anchor the scale pattern on the sheet's label so the detail scales do not match.
 - Call try_profile to test a pattern; it answers with what the tool then finds. Then call \
 use_profile with the best one. If the built-in result already finds every sheet, call \
 use_profile with the built-in patterns at once.

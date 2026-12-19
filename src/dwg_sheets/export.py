@@ -18,6 +18,7 @@ from .sheets import (
     DEFAULT_MARGINS_MM,
     DEFAULT_SCALE_PATTERN,
     DEFAULT_TITLE_PATTERN,
+    UNIT_MM,
     Rect,
     Sheet,
     Skipped,
@@ -139,6 +140,8 @@ def read_profile(
     else:
         inferred = infer_units(sheets, options.margins_mm)
         units, units_from = (inferred, "frames") if inferred else (DEFAULT_UNITS, "default")
+    # Again, now that the units are known: a scale that gives a real paper size wins.
+    sheets, skipped = find_sheets(rects, texts, title, scale, UNIT_MM[units], options.margins_mm)
     profile = Profile(
         title_pattern=title,
         scale_pattern=scale,

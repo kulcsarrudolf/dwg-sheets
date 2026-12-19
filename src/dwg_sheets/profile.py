@@ -11,16 +11,18 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass
 
-from .sheets import DEFAULT_MARGINS_MM, DEFAULT_SCALE_PATTERN, DEFAULT_TITLE_PATTERN, UNIT_MM, Sheet, compile_pattern
+from .sheets import (
+    DEFAULT_MARGINS_MM,
+    DEFAULT_SCALE_PATTERN,
+    DEFAULT_TITLE_PATTERN,
+    UNIT_MM,
+    Sheet,
+    compile_pattern,
+    is_paper,
+)
 
 UNITS = tuple(UNIT_MM)  # m, cm, mm
 DEFAULT_UNITS = "m"
-
-# A plotted page counts as a real paper size when its shorter side is in this range (mm): from A5
-# (148) to a little over A0 (841) and the widest plotter rolls (1067, 1189). The units differ by 10×,
-# so for a given frame usually only one of them lands in the range.
-_PAPER_SHORT_MM = (140.0, 1300.0)
-_PAPER_LONG_MAX_MM = 10_000.0
 
 MAX_PATTERN_LENGTH = 300
 
@@ -102,15 +104,10 @@ def infer_units(sheets: list[Sheet], margins_mm: tuple[float, float, float, floa
         return None
     scores = {}
     for units in UNITS:
-        scores[units] = sum(_is_paper(s.plot(UNIT_MM[units], margins_mm).page_mm) for s in sheets)
+        scores[units] = sum(is_paper(s.plot(UNIT_MM[units], margins_mm).page_mm) for s in sheets)
     best = max(scores.values())
     if best == 0:
         return None
     # On a tie, keep the default: it is what the tool always used.
     winners = [u for u in UNITS if scores[u] == best]
     return DEFAULT_UNITS if DEFAULT_UNITS in winners else winners[0]
-
-
-def _is_paper(page_mm: tuple[float, float]) -> bool:
-    short, long = sorted(page_mm)
-    return _PAPER_SHORT_MM[0] <= short <= _PAPER_SHORT_MM[1] and long <= _PAPER_LONG_MAX_MM

@@ -16,6 +16,8 @@ For each title block in the drawing:
 1. A text such as `PL. NR. A07` marks the title block and gives the sheet name.
 2. The largest closed rectangle around that text (one that holds no other title block) is the sheet frame.
 3. The `1:N` scale text inside the frame nearest to the title block (e.g. `SCARA 1:200`) is the plot scale.
+   A frame with no scale inside takes the one written just beside it (e.g. `A3 1:50` under the frame).
+   When the nearest scale would not give a real paper size and another one does, that one is used.
 4. The sheet is plotted at that scale, edge to edge, on a page sized to fit:
    - **Double frame** (an outer line with the drawn border just inside it): the outer line is the page edge and is not printed.
      A frame 270 x 118.8 m at 1:200 becomes a 1350 x 594 mm page.
@@ -139,6 +141,7 @@ The outer frame line is left out only inside the export run; the drawing is not 
 
 - The sheet name must be in the same text as its label, or be a text that nothing else in the drawing looks like.
   A label and a number in two separate texts are found only when the number alone is distinctive (`A07`, `S-101`).
+  One exception: when the title pattern matches the same text on every sheet (a label such as `Drawing title`), each sheet is named by the text right below or right of that label.
 - Frames must be closed rectangular polylines. A frame drawn as four separate lines is not found; the next rectangle around the title block is used instead, if there is one.
 - Colours are plotted as drawn.
 - CADCraft is in early development. Check the PDFs before you send them.
